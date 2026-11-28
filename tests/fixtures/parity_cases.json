@@ -357,7 +357,7 @@
     },
     {
         "text": "Ka = ([H3O^+][A^-])/[HA]",
-        "html": "K<sub>a</sub> = ([H<sub>3</sub>O<sup>+</sup>][A^-])/[HA]"
+        "html": "K<sub>a</sub> = ([H<sub>3</sub>O<sup>+</sup>][A<sup>-</sup>])/[HA]"
     },
     {
         "text": "Kb = [OH^-]/[NH3]",
@@ -470,5 +470,101 @@
     {
         "text": "KF and KCl are not constants",
         "html": "KF and KCl are not constants"
+    },
+    {
+        "text": "Rate = k[A]^2[B]",
+        "html": "Rate = k[A]<sup>2</sup>[B]"
+    },
+    {
+        "text": "Rate = k[X][Y]^2",
+        "html": "Rate = k[X][Y]<sup>2</sup>"
+    },
+    {
+        "text": "k[NO2]^2",
+        "html": "k[NO<sub>2</sub>]<sup>2</sup>"
+    },
+    {
+        "text": "M^-1 s^-1",
+        "html": "M<sup>-1</sup> s<sup>-1</sup>"
+    },
+    {
+        "text": "(mol L^-1)^-2 min^-1",
+        "html": "(mol L<sup>-1</sup>)<sup>-2</sup> min<sup>-1</sup>"
+    },
+    {
+        "text": "cm^3",
+        "html": "cm<sup>3</sup>"
+    },
+    {
+        "text": "2^6 = 64",
+        "html": "2<sup>6</sup> = 64"
+    },
+    {
+        "text": "(1/2)^3",
+        "html": "(1/2)<sup>3</sup>"
+    },
+    {
+        "text": "R^+ + OH^- -> ROH",
+        "html": "R<sup>+</sup> + OH<sup>-</sup> → ROH"
+    },
+    {
+        "text": "RX -> R^+ + X^-",
+        "html": "RX → R<sup>+</sup> + X<sup>-</sup>"
+    },
+    {
+        "text": "Ea",
+        "html": "E<sub>a</sub>"
+    },
+    {
+        "text": "Ea/R",
+        "html": "E<sub>a</sub>/R"
+    },
+    {
+        "text": "a lower Ea",
+        "html": "a lower E<sub>a</sub>"
+    },
+    {
+        "text": "t1/2 = 0.693/k",
+        "html": "t<sub>1/2</sub> = 0.693/k"
+    },
+    {
+        "text": "[A]_0",
+        "html": "[A]<sub>0</sub>"
+    },
+    {
+        "text": "1/[A]_t = kt + 1/[A]_0",
+        "html": "1/[A]<sub>t</sub> = kt + 1/[A]<sub>0</sub>"
+    },
+    {
+        "text": "k_2[J][A]",
+        "html": "k<sub>2</sub>[J][A]"
+    },
+    {
+        "text": "[NO2]_0",
+        "html": "[NO<sub>2</sub>]<sub>0</sub>"
+    },
+    {
+        "text": "K_eq",
+        "html": "K<sub>eq</sub>"
+    },
+    {
+        "text": "my_file",
+        "html": "my_file"
+    },
+    {
+        "text": "10^-{pH}",
+        "html": "10^-{pH}"
+    },
+    {
+        "text": "{T_K} K",
+        "html": "{T_K} K"
+    },
+    {
+        "text": "2.1x10^-4 M min^-1",
+        "html": "2.1 × 10<sup>-4</sup> M min<sup>-1</sup>"
+    },
+    {
+        "text": "x^2",
+        "html": "x<sup>2</sup>"
     }
 ]
