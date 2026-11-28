@@ -566,5 +566,17 @@
     {
         "text": "x^2",
         "html": "x<sup>2</sup>"
+    },
+    {
+        "text": "Rate = k[A]^m[B]^n",
+        "html": "Rate = k[A]<sup>m</sup>[B]<sup>n</sup>"
+    },
+    {
+        "text": "3^n = 9",
+        "html": "3<sup>n</sup> = 9"
+    },
+    {
+        "text": "e^x",
+        "html": "e^x"
     }
 ]

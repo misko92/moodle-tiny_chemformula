@@ -123,7 +123,7 @@ const KINETICS_SYMBOL_PATTERN = /(?<![A-Za-z0-9_{])(?:E(a)(?![A-Za-z0-9_])|t(1\/
  * "[A]_0", "k_2". Match filter_chemformula's LEFTOVER_CARET_PATTERN,
  * BRACKET_SUBSCRIPT_PATTERN and SYMBOL_SUBSCRIPT_PATTERN.
  */
-const LEFTOVER_CARET_PATTERN = /(?<=[^\s^])\^([+\-\u2212]?\d+(?:\.\d+)?[+\-\u2212]?|[+\-\u2212])(?![\w^{]|\.\d)/g;
+const LEFTOVER_CARET_PATTERN = /(?<=[^\s^])\^([+\-\u2212]?\d+(?:\.\d+)?[+\-\u2212]?|[+\-\u2212]|[a-z])(?![\w^{]|\.\d)/g;
 const BRACKET_SUBSCRIPT_PATTERN = /(?<=[\])])_(\d{1,3}|[A-Za-z]{1,3}|1\/2)(?![A-Za-z0-9_/])/g;
 const SYMBOL_SUBSCRIPT_PATTERN = /(?<![A-Za-z0-9_&;])([A-Za-z]{1,2})_(\d{1,3}|[A-Za-z]{1,3}|1\/2)(?![A-Za-z0-9_/])/g;
 
