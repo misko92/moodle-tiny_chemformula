@@ -113,6 +113,21 @@ const THERMO_SYMBOL_PATTERN = new RegExp(
 const EQUILIBRIUM_CONSTANT_PATTERN = /(?<![A-Za-z0-9])(p?)K(sp|eq|a|b|c|p|w|f)([1-3]?)(?![A-Za-z0-9])/g;
 
 /**
+ * A kinetics symbol with a subscript, as a whole word: "Ea" and "t1/2".
+ * Matches filter_chemformula's KINETICS_SYMBOL_PATTERN.
+ */
+const KINETICS_SYMBOL_PATTERN = /(?<![A-Za-z0-9_{])(?:E(a)(?![A-Za-z0-9_])|t(1\/2)(?![A-Za-z0-9_/]))/g;
+
+/**
+ * Carets and underscores no chemistry rule used: "[A]^2", "M^-1", "R^+",
+ * "[A]_0", "k_2". Match filter_chemformula's LEFTOVER_CARET_PATTERN,
+ * BRACKET_SUBSCRIPT_PATTERN and SYMBOL_SUBSCRIPT_PATTERN.
+ */
+const LEFTOVER_CARET_PATTERN = /(?<=[^\s^])\^([+\-\u2212]?\d+(?:\.\d+)?[+\-\u2212]?|[+\-\u2212]|[a-z])(?![\w^{]|\.\d)/g;
+const BRACKET_SUBSCRIPT_PATTERN = /(?<=[\])])_(\d{1,3}|[A-Za-z]{1,3}|1\/2)(?![A-Za-z0-9_/])/g;
+const SYMBOL_SUBSCRIPT_PATTERN = /(?<![A-Za-z0-9_&;])([A-Za-z]{1,2})_(\d{1,3}|[A-Za-z]{1,3}|1\/2)(?![A-Za-z0-9_/])/g;
+
+/**
  * Detect thermodynamic symbols and equilibrium constants. Their subscripts
  * are letters, most of which have no unicode subscript glyph, so the
  * preview is the plain normalised text (Greek delta, degree sign before
@@ -136,6 +151,11 @@ const detectSubscriptLabels = (text) => {
     while ((match = EQUILIBRIUM_CONSTANT_PATTERN.exec(text)) !== null) {
         tokens.push({start: match.index, end: match.index + match[0].length, text: match[0],
             preview: `${match[1]}K${match[2]}${[...match[3]].map((c) => SUB_DIGITS[c]).join('')}`});
+    }
+    KINETICS_SYMBOL_PATTERN.lastIndex = 0;
+    while ((match = KINETICS_SYMBOL_PATTERN.exec(text)) !== null) {
+        tokens.push({start: match.index, end: match.index + match[0].length, text: match[0],
+            preview: match[1] ? 'Ea' : 't\u2081/\u2082'});
     }
     return tokens;
 };
@@ -203,6 +223,50 @@ const detectSciNotation = (text) => {
                 text: match[0],
                 preview: `${hasMantissa ? `${match[1]} × ` : ''}10${superscript}`,
             });
+        }
+    }
+    return tokens;
+};
+
+/**
+ * Detect carets and underscores that no other token used (see
+ * {@link LEFTOVER_CARET_PATTERN}), as filter_chemformula's final pass does.
+ * Question-variable placeholders ("{T_K}", "{=10^x}") are skipped, a lone
+ * particle letter with a caret ("e^+") and a version-like number ("2.10^3")
+ * are left alone.
+ *
+ * @param {string} text
+ * @param {Array<{start: number, end: number}>} taken tokens already found
+ * @returns {Array<{start: number, end: number, text: string, preview: string}>}
+ */
+const detectLeftoverMarks = (text, taken) => {
+    const masked = text.replace(/\{[^{}]*\}/g, (m) => '{' + '\u0003'.repeat(m.length - 2) + '}');
+    const free = (start, end) => !taken.some((t) => start < t.end && end > t.start);
+    const tokens = [];
+    const sub = (chars) => [...chars].map((c) => SUB_DIGITS[c] ?? c).join('');
+    let match;
+    LEFTOVER_CARET_PATTERN.lastIndex = 0;
+    while ((match = LEFTOVER_CARET_PATTERN.exec(masked)) !== null) {
+        const before = masked.slice(Math.max(0, match.index - 12), match.index);
+        const end = match.index + match[0].length;
+        if (/(?<![A-Za-z])[enp]$|\d\.\d+$/.test(before) || !free(match.index, end)) {
+            continue;
+        }
+        tokens.push({start: match.index, end, text: match[0],
+            preview: [...match[1]].map((c) => SUP_CHARS[c] ?? c).join('')});
+    }
+    BRACKET_SUBSCRIPT_PATTERN.lastIndex = 0;
+    while ((match = BRACKET_SUBSCRIPT_PATTERN.exec(masked)) !== null) {
+        const end = match.index + match[0].length;
+        if (free(match.index, end)) {
+            tokens.push({start: match.index, end, text: match[0], preview: sub(match[1])});
+        }
+    }
+    SYMBOL_SUBSCRIPT_PATTERN.lastIndex = 0;
+    while ((match = SYMBOL_SUBSCRIPT_PATTERN.exec(masked)) !== null) {
+        const end = match.index + match[0].length;
+        if (free(match.index, end)) {
+            tokens.push({start: match.index, end, text: match[0], preview: match[1] + sub(match[2])});
         }
     }
     return tokens;
@@ -786,6 +850,7 @@ export const detectTokens = (text, literalMask = null) => {
 
     tokens.push(...detectSciNotation(text));
     tokens.push(...labels);
+    tokens.push(...detectLeftoverMarks(text, tokens));
 
     // Drop anything touching an author-marked backtick literal, e.g.
     // "`PS5`" - filter_chemformula renders its interior exactly as typed.
