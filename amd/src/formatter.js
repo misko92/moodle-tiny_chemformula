@@ -249,7 +249,9 @@ const detectLeftoverMarks = (text, taken) => {
     while ((match = LEFTOVER_CARET_PATTERN.exec(masked)) !== null) {
         const before = masked.slice(Math.max(0, match.index - 12), match.index);
         const end = match.index + match[0].length;
-        if (/(?<![A-Za-z])[enp]$|\d\.\d+$/.test(before) || !free(match.index, end)) {
+        // "2p^6" is a filled sublevel in an electron configuration, not a proton.
+        const isSublevel = /(?<![A-Za-z0-9.])[2-7]p$/.test(before) && /^[1-6]$/.test(match[1]);
+        if ((!isSublevel && /(?<![A-Za-z])[enp]$|\d\.\d+$/.test(before)) || !free(match.index, end)) {
             continue;
         }
         tokens.push({start: match.index, end, text: match[0],
