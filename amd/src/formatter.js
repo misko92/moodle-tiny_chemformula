@@ -162,7 +162,7 @@ const detectSubscriptLabels = (text) => {
 
 const SUB_DIGITS = {
     '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
-    '-': '₋',
+    '-': '₋', '+': '₊',
 };
 
 const SUP_CHARS = {
@@ -185,7 +185,7 @@ const toUnicodePreview = (html) => html
     // any character with no map entry through unchanged. "-" is included
     // for a particle's negative atomic number (e.g. the beta particle,
     // "0/-1e").
-    .replace(/<sub>([\d\-?]+)<\/sub>/g, (unused, chars) => [...chars].map((c) => SUB_DIGITS[c] ?? c).join(''))
+    .replace(/<sub>([\d+\-?]+)<\/sub>/g, (unused, chars) => [...chars].map((c) => SUB_DIGITS[c] ?? c).join(''))
     .replace(/<sup>([\d+\-?]+)<\/sup>/g, (unused, chars) => [...chars].map((c) => SUP_CHARS[c] ?? c).join(''));
 
 /**
@@ -388,7 +388,7 @@ const tryFormatIsotope = (span) => {
  * @returns {?string}
  */
 const tryFormatNuclearSymbol = (span) => {
-    const match = span.match(/^(\d+|\?)\/(-?\d+|\?)([A-Z][a-z]?|[enp])$/);
+    const match = span.match(/^(\d+|\?)\/([-+]?\d+|\?)([A-Z][a-z]?|[enp])$/);
     if (match && (isRecognisedElement(match[3]) || PARTICLE_SYMBOLS.has(match[3]))) {
         return `<sup>${match[1]}</sup><sub>${match[2]}</sub>${match[3]}`;
     }
@@ -454,7 +454,7 @@ const processCandidateSpan = (rawSpan) => {
     const bareForIsotopeCheck = rawSpan.replace(/\^/g, '');
     const isNumberFirstIsotope = /^(?:\d+|\?)-[A-Z][a-z]?$/.test(bareForIsotopeCheck);
     const isElementFirstIsotope = /^[A-Z][a-z]?-(?:\d+|\?)$/.test(bareForIsotopeCheck);
-    const isNuclearSymbol = /^(?:\d+|\?)\/(?:-?\d+|\?)(?:[A-Z][a-z]?|[enp])$/.test(bareForIsotopeCheck);
+    const isNuclearSymbol = /^(?:\d+|\?)\/(?:[-+]?\d+|\?)(?:[A-Z][a-z]?|[enp])$/.test(bareForIsotopeCheck);
     const isRecognisedPlaceholderShape = isNumberFirstIsotope || isElementFirstIsotope || isNuclearSymbol;
 
     if (!isRecognisedPlaceholderShape && (rawSpan.startsWith('?') || rawSpan.endsWith('?'))) {
@@ -827,7 +827,7 @@ export const detectTokens = (text, literalMask = null) => {
         // The uppercase check alone would miss subatomic-particle nuclear
         // symbols (e.g. "0/-1e"), whose symbol is a bare lowercase letter.
         // They may be wrapped in brackets, e.g. "(0/-1e)", or followed by "?".
-        if (!/[A-Z]/.test(span) && !/^[([]*(?:\d+|\?)\/(?:-?\d+|\?)[enp][)\]]*\?*$/.test(span)) {
+        if (!/[A-Z]/.test(span) && !/^[([]*(?:\d+|\?)\/(?:[-+]?\d+|\?)[enp][)\]]*\?*$/.test(span)) {
             continue;
         }
         const token = spanToken(span, match.index);
