@@ -172,6 +172,10 @@
         "html": "<span class=\"filter-chemformula-nuclide\"><sup>0</sup><sub>-1</sub></span>e"
     },
     {
+        "text": "0/+1e",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>0</sup><sub>+1</sub></span>e"
+    },
+    {
         "text": "0/1e",
         "html": "<span class=\"filter-chemformula-nuclide\"><sup>0</sup><sub>1</sub></span>e"
     },
