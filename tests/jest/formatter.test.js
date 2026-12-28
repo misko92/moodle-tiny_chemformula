@@ -234,6 +234,29 @@ describe('tiny_chemformula formatter', () => {
         });
     });
 
+    describe('nuclear symbol notation with a charge', () => {
+        it('detects the whole token, with or without a caret', () => {
+            expect(detectTokens('37/17Cl-')).toEqual([
+                {start: 0, end: 8, text: '37/17Cl-', preview: '³⁷₁₇Cl⁻'},
+            ]);
+            expect(detectTokens('37/17Cl^-')[0].preview).toBe('³⁷₁₇Cl⁻');
+            expect(detectTokens('56/26Fe3+')[0].preview).toBe('⁵⁶₂₆Fe³⁺');
+            expect(detectTokens('56/26Fe^3+')[0].preview).toBe('⁵⁶₂₆Fe³⁺');
+            expect(detectTokens('32/16S2-')[0].preview).toBe('³²₁₆S²⁻');
+        });
+
+        it('accepts the ? placeholder', () => {
+            expect(detectTokens('?/17Cl-')[0].preview).toBe('?₁₇Cl⁻');
+        });
+
+        it('leaves particles, fractions and slash pairs as before', () => {
+            expect(detectTokens('0/-1e-')).toEqual([]);
+            expect(detectTokens('1/2 and 3/4 cup')).toEqual([]);
+            expect(detectTokens('1/2H+').map((t) => t.preview)).toEqual(['2H⁺']);
+            expect(detectTokens('HOCl/OCl^-').map((t) => t.preview)).toEqual(['OCl⁻']);
+        });
+    });
+
     describe('charged subatomic particles', () => {
         it('formats an electron in a half-reaction', () => {
             expect(detectTokens('2 e^- here')).toEqual([

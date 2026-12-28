@@ -192,6 +192,38 @@
         "html": "<span class=\"filter-chemformula-nuclide\"><sup>235</sup><sub>?</sub></span>U"
     },
     {
+        "text": "37/17Cl-",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>37</sup><sub>17</sub></span>Cl<sup>-</sup>"
+    },
+    {
+        "text": "37/17Cl^-",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>37</sup><sub>17</sub></span>Cl<sup>-</sup>"
+    },
+    {
+        "text": "56/26Fe3+",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>56</sup><sub>26</sub></span>Fe<sup>3+</sup>"
+    },
+    {
+        "text": "56/26Fe^3+",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>56</sup><sub>26</sub></span>Fe<sup>3+</sup>"
+    },
+    {
+        "text": "32/16S2-",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>32</sup><sub>16</sub></span>S<sup>2-</sup>"
+    },
+    {
+        "text": "?/17Cl-",
+        "html": "<span class=\"filter-chemformula-nuclide\"><sup>?</sup><sub>17</sub></span>Cl<sup>-</sup>"
+    },
+    {
+        "text": "0/-1e-",
+        "html": "0/-1e-"
+    },
+    {
+        "text": "1/2H+",
+        "html": "1/2H<sup>+</sup>"
+    },
+    {
         "text": "2H2 + O2 -> 2H2O",
         "html": "2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O"
     },

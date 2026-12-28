@@ -66,6 +66,15 @@ const UNKNOWN_ELEMENT_PLACEHOLDER = 'X';
 const PARTICLE_SYMBOLS = new Set(['e', 'n', 'p']);
 
 /**
+ * Full nuclear symbol notation, caret already stripped: mass number (or "?"),
+ * "/", atomic number (or "?", may be signed), then an element symbol with an
+ * optional charge ("238/92U", "37/17Cl-", "56/26Fe3+") or a bare particle
+ * symbol with no charge ("0/-1e"). Groups: 1 mass, 2 atomic number,
+ * 3 element, 4 charge, 5 particle. Matches filter_chemformula.
+ */
+const NUCLEAR_SYMBOL_PATTERN = /^(\d+|\?)\/([-+]?\d+|\?)(?:([A-Z][a-z]?)(\d+[+-]|[+-]\d*)?|([enp]))$/;
+
+/**
  * A subatomic particle written with its charge: "e^-" (electron), "p^+"
  * (proton), "n^0" (neutron) - matching filter_chemformula.
  */
@@ -381,16 +390,30 @@ const tryFormatIsotope = (span) => {
  * (superscript) then atomic number (subscript), both to the left of the
  * element symbol. Also covers subatomic particles, whose atomic number
  * may be negative (e.g. "0/-1e", the beta particle) and whose symbol is
- * a bare lowercase letter (see PARTICLE_SYMBOLS). The whole candidate
- * span must match exactly.
+ * a bare lowercase letter (see PARTICLE_SYMBOLS). An element (not a
+ * particle) may carry a charge, e.g. "37/17Cl-" or "56/26Fe3+". The whole
+ * candidate span must match exactly.
  *
  * @param {string} span
  * @returns {?string}
  */
 const tryFormatNuclearSymbol = (span) => {
-    const match = span.match(/^(\d+|\?)\/([-+]?\d+|\?)([A-Z][a-z]?|[enp])$/);
-    if (match && (isRecognisedElement(match[3]) || PARTICLE_SYMBOLS.has(match[3]))) {
-        return `<sup>${match[1]}</sup><sub>${match[2]}</sub>${match[3]}`;
+    const match = span.match(NUCLEAR_SYMBOL_PATTERN);
+    if (!match) {
+        return null;
+    }
+    const symbol = match[3] || match[5];
+    let charge = match[4] || '';
+    if (charge !== '' && /^\d+$/.test(match[1]) && /^\d+$/.test(match[2]) && Number(match[1]) < Number(match[2])) {
+        // No real nuclide has fewer nucleons than protons: "1/2H+" is a fraction before an ion.
+        return null;
+    }
+    if (isRecognisedElement(symbol) || PARTICLE_SYMBOLS.has(symbol)) {
+        const signFirst = charge.match(/^([+-])(\d+)$/);
+        if (signFirst) {
+            charge = signFirst[2] + signFirst[1];
+        }
+        return `<sup>${match[1]}</sup><sub>${match[2]}</sub>${symbol}` + (charge !== '' ? `<sup>${charge}</sup>` : '');
     }
     return null;
 };
@@ -454,7 +477,7 @@ const processCandidateSpan = (rawSpan) => {
     const bareForIsotopeCheck = rawSpan.replace(/\^/g, '');
     const isNumberFirstIsotope = /^(?:\d+|\?)-[A-Z][a-z]?$/.test(bareForIsotopeCheck);
     const isElementFirstIsotope = /^[A-Z][a-z]?-(?:\d+|\?)$/.test(bareForIsotopeCheck);
-    const isNuclearSymbol = /^(?:\d+|\?)\/(?:[-+]?\d+|\?)(?:[A-Z][a-z]?|[enp])$/.test(bareForIsotopeCheck);
+    const isNuclearSymbol = NUCLEAR_SYMBOL_PATTERN.test(bareForIsotopeCheck);
     const isRecognisedPlaceholderShape = isNumberFirstIsotope || isElementFirstIsotope || isNuclearSymbol;
 
     if (!isRecognisedPlaceholderShape && (rawSpan.startsWith('?') || rawSpan.endsWith('?'))) {
